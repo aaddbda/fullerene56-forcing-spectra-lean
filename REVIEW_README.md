@@ -1,6 +1,6 @@
 # Reviewer Quick-Start Guide
 
-This self-contained package contains the manuscript, reproducible computational artifacts, dual-engine verifiers, and pure-core Lean `4.36.0` proofs for *"Anti-forcing spectrum gaps, frame packing, and complete forcing in real carbon $(5,6)$-fullerenes"*.
+This self-contained package contains the manuscript, reproducible computational artifacts, dual-engine verifiers, and pure-core Lean `4.36.0` proofs for *"Anti-forcing spectrum gaps, frame packing, and complete forcing in real carbon $`(5,6)`$-fullerenes"*.
 
 ## Suggested Inspection Order
 
