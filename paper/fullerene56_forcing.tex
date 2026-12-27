@@ -1,0 +1,412 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\setlength{\belowcaptionskip}{6pt}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\Specf}{\operatorname{Spec}_f}
+\newcommand{\Specaf}{\operatorname{Spec}_{\mathrm{af}}}
+\newcommand{\cf}{\mathrm{cf}}
+\newcommand{\af}{\mathrm{af}}
+\newcommand{\Af}{\mathrm{Af}}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\Fr}{\mathrm{Fr}}
+\newcommand{\tface}{\tau_{\mathrm{face}}}
+\newcommand{\taustar}{\tau^*}
+\newcommand{\nustar}{\nu^*}
+\newcommand{\nufr}{\nu_{\mathrm{fr}}}
+\newcommand{\Aut}{\operatorname{Aut}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Anti-forcing spectrum gaps, frame packing, and complete forcing in real carbon $(5,6)$-fullerenes}
+\author{Wangchaohong Ke\\
+\small School of Chemistry and Molecular Engineering, East China University of Science and Technology,\\
+\small 130 Meilong Road, Shanghai 200237, China\\
+\small \texttt{kewangchaohong@gmail.com} \quad ORCID: \href{https://orcid.org/0009-0005-2875-719X}{0009-0005-2875-719X}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate forcing spectra $\Specf(G)$, anti-forcing spectra $\Specaf(G)$, frame packing $\nufr(G)$, fractional optimality $\taustar(G) = \nustar(G)$, and complete forcing $\cf(G)$ in non-bipartite real carbon $(5,6)$-fullerenes.
+First, extending prior lower-order spectral enumerations beyond non-IPR cages ($n \le 58$) into isolated-pentagon-rule (IPR) fullerenes, we show via dual-engine exact computation (orbit-reduced C++17 cycle separation and independent Python, Kasteleyn, HiGHS, and PySAT verification) that both icosahedral IPR fullerenes up to $C_{80}$ have continuous forcing spectra yet discontinuous anti-forcing spectra: Buckminsterfullerene $I_h\text{-}C_{60}$ ($|\mathcal{M}| = 12{,}500$) exhibits a triple odd-value gap $\Specaf(I_h\text{-}C_{60}) = \{8,\dots,14,16,18,20\}$ (missing $15, 17, 19$), and $I_h\text{-}C_{80}$ ($|\mathcal{M}| = 140{,}625$) exhibits the gap $\Specaf(I_h\text{-}C_{80}) = \{8,\dots,15,17\}$ (missing $16$).
+Across all $541$ isomers of $C_{20}\text{--}C_{48}$ ($617{,}672$ perfect matchings), zero forcing-spectrum gaps occur, whereas exactly $16$ isomers have anti-forcing gaps, all missing $\Af(G)-1$, beginning uniquely at $C_{32}\#1$ ($\Specaf = \{5,6,8\}$).
+Second, we show that pentagon parity frustration destroys the bipartite $(4,6)$-fullerene identity $\cf = \Cl + \Fr$ throughout the $(5,6)$-fullerene universe: on $C_{20}\text{--}C_{40}$ ($92$ isomers), $91/92$ satisfy $\cf > \nufr$ (the sole exception being $C_{38}\#11$ with $\nufr = \cf = 15$), all $92$ satisfy $\cf > F + \Af$, and $\cf - (\Cl + \Fr) \in [4, 13]$.
+On $I_h\text{-}C_{60}$, a closed-form capacity-$2$ dual packing of its $40$ conformal hexagonal facial frames together with pentagon--hexagon incidence double counting proves $\Cl = 8$, $\Fr = 20$, and $\tface = \taustar = \cf = 30 > 28 = \Cl + \Fr$.
+For the infinite capped $(5,0)$ zigzag nanotube family $C_{20+10k}$, we prove unconditionally (assuming conformal hexagonal faces) via an exact $5$-edge odd-cut parity argument that $\Fr(C_{20+10k}) \le 2k$ and $\tface(C_{20+10k}) - (\Cl(C_{20+10k}) + \Fr(C_{20+10k})) \ge k \to \infty$ for every $k \ge 0$, and compute exact invariants across the $(5,0)$, $(6,0)$, $(5,5)$ IPR, and $(10,0)$ IPR capped nanotube families.
+Finally, six foundational and landmark results---(i)~weak LP duality and dual-pruned branch-and-bound soundness, (ii)~the complete characterization of $C_{20}$, (iii)~the minimal anti-forcing gap $7 \notin \Specaf(C_{32}\#1)$, (iv)~the $I_h\text{-}C_{60}$ Clar/Fries/facial-cover duality theorem, (v)~the $I_h\text{-}C_{60}$ Fries anti-forcing witness $\af(I_h\text{-}C_{60}, M_0) = 20$, and (vi)~the infinite $(5,0)$ odd-cut tubular defect bound---are formally verified in pure-core Lean~$4.36.0$ with zero Mathlib dependencies and $95$ kernel axiom checks strictly within $\{\texttt{propext},\allowbreak\ \texttt{Classical.choice},\allowbreak\ \texttt{Quot.sound}\}$.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05C70, 05C92, 05C10, 68V20.
+
+\noindent\textbf{Keywords:} $(5,6)$-fullerene; forcing spectrum; anti-forcing spectrum; complete forcing number; frame packing; buckminsterfullerene; Lean~4.
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite simple graph admitting a non-empty set $\mathcal{M}(G)$ of perfect matchings (Kekul\'e structures).
+A \emph{forcing set} of $M \in \mathcal{M}(G)$ is a subset $S \subseteq M$ contained in no other perfect matching of $G$; its minimum cardinality is the \emph{forcing number} $f(G, M)$, with $F(G) = \max_{M} f(G, M)$ and \emph{forcing spectrum} $\Specf(G) = \{f(G, M) : M \in \mathcal{M}(G)\}$ \cite{ZYS2010,CC2011}.
+Dually, an \emph{anti-forcing set} of $M$ is a subset $S \subseteq E \setminus M$ such that $G - S$ has $M$ as its unique perfect matching; its minimum cardinality is $\af(G, M)$, with $\Af(G) = \max_M \af(G, M)$ and \emph{anti-forcing spectrum} $\Specaf(G) = \{\af(G, M) : M \in \mathcal{M}(G)\}$ \cite{YZL2015,DZ2017}.
+A \emph{complete forcing set} of $G$ is an edge subset $S \subseteq E$ whose restriction $M \cap S$ uniquely identifies every $M \in \mathcal{M}(G)$ (equivalently, $M \cap S \subseteq N \implies M = N$ for all $M, N \in \mathcal{M}(G)$), and $\cf(G) = \min |S|$ \cite{HZ2024,ENT2026}.
+
+A \emph{conformal cycle} $C \subseteq G$ is a cycle such that $G - V(C)$ has a perfect matching.
+Each symmetric difference $M \triangle N$ ($M \neq N$) decomposes into vertex-disjoint even conformal cycles, and the two alternating halves of any conformal cycle are called \emph{frames}.
+Complete forcing sets are precisely the hitting sets of the family $\mathcal{F}(G)$ of all frames.
+Letting $\nufr(G)$ denote the maximum number of pairwise edge-disjoint frames and $\nustar(G) = \taustar(G)$ the common linear-programming relaxation optimum over $\mathcal{F}(G)$, weak LP duality yields the two-branch relations~\eqref{eq:chain}:
+\begin{align}
+  \cf(G) \;\ge\; \taustar(G) \;=\; \nustar(G) \;\ge\; \nufr(G) &\;\ge\; \nu_{\mathrm{face}}(G), \nonumber \\
+  \cf(G) \;\ge\; \tface(G) \;\ge\; \tau_{\mathrm{face}}^{\mathrm{LP}}(G) &\;\ge\; \nu_{\mathrm{face}}(G), \label{eq:chain}
+\end{align}
+together with $\taustar(G) \ge \tau_{\mathrm{face}}^{\mathrm{LP}}(G)$, where $\tface(G)$ (resp.\ $\nu_{\mathrm{face}}(G)$, $\tau_{\mathrm{face}}^{\mathrm{LP}}(G)$) is the minimum hitting set (resp.\ maximum disjoint packing, common LP optimum) over the frames of conformal hexagonal faces.
+In general $\nufr(G)$ and $\tface(G)$ are incomparable; in Section~\ref{sec:c20_48} we exhibit $C_{40}\#4$ with $\nufr = 15 < 16 = \tface < 16.5 = \taustar < 18 = \cf$.
+
+In bipartite cubic plane graphs, He and Zhang \cite{HZ2024} and Xu and Yan \cite{XY2026} established the exact identity $\cf(G) = \Cl(G) + \Fr(G)$ for $(4,6)$-fullerenes (using their Clar and Fries numbers over hexagonal faces), while Ke \cite{KeP12,KeP13} analyzed strict and unbounded gaps between $\cf$ and $\nufr$ in cubic bipartite plane (Barnette) graphs starting at order $32$.
+In parallel, Che and Chen \cite{CC2011} asked whether the forcing spectrum of every fullerene is a continuous integer interval.
+Yang, Zhang, and Lin \cite{YZL2015} proved $\af(C_n) \ge 4$ for every $(5,6)$-fullerene and evaluated small cages such as $\af(C_{26}) = 5$.
+Han, Zhou, and Wang \cite{HZW2023} computed $\Specf$ and $\Specaf$ via integer linear programming for the $3{,}958$ non-IPR $(5,6)$-fullerenes of orders $C_{20}\text{--}C_{58}$, confirming forcing continuity and documenting anti-forcing spectrum gaps up to $n = 58$.
+Earlier, Vuki\v{c}evi\'c and Randi\'c \cite{VR2005} classified the $12{,}500$ Kekul\'e structures of Buckminsterfullerene $I_h\text{-}C_{60}$ into $158$ symmetry orbits and determined $\Specf(I_h\text{-}C_{60}) = \{5,6,7,8,9,10\}$.
+
+Three fundamental questions remained open prior to this work:
+\begin{enumerate}
+  \item Do \emph{isolated-pentagon-rule (IPR)} $(5,6)$-fullerenes ($n \ge 60$, $e_{55} = 0$) exhibit forcing or anti-forcing spectrum gaps?
+  \item How do $\cf(G)$, $\taustar(G)$, $\nufr(G)$, and $\tface(G)$ compare to $\Cl(G)$, $\Fr(G)$, $F(G)$, and $\Af(G)$ on non-bipartite $(5,6)$-fullerenes, IPR cages, and capped carbon nanotubes?
+  \item Can minimal anti-forcing spectrum gaps, packing gaps, IPR facial-cover duality, and unbounded Clar--Fries divergence be certified directly in a minimal proof-assistant kernel without trusting external ILP or SAT solvers?
+\end{enumerate}
+
+In this paper we resolve all three questions.
+Because every $(5,6)$-fullerene contains $12$ pentagonal faces of odd length $5$, no pentagon can ever be alternating or conformal.
+Following standard chemical graph theory, $\Fr(G)$ is the maximum number of $M$-alternating \emph{hexagonal} faces, $\Cl(G)$ is the maximum number of pairwise vertex-disjoint $M$-alternating \emph{hexagonal} faces, and $\tface(G)$ hits both frames of every conformal \emph{hexagonal} face.
+Throughout, $e_{55}(G)$ denotes the number of edges shared by two pentagons, so $G$ is IPR if and only if $e_{55}(G) = 0$.
+
+\section{Algorithms, Dual-Engine Verification, and Formalization}
+
+All $(5,6)$-fullerene rotation systems up to $C_{48}$ and all $18$ IPR isomers of $C_{60}\text{--}C_{80}$ are generated using unmodified third-party \texttt{buckygen} \cite{BGM2012}.
+We cross-validate every result across two independent computational engines and a pure-core Lean~$4.36.0$ formalization:
+
+\begin{itemize}
+  \item \textbf{Engine A (C++17, OpenMP; \texttt{fullerene\_forcing.cpp}):} Uses $128$-bit edge bitmasks (supporting $n \le 84$, $m \le 126$), exact $6n$-seed rotation-preserving and rotation-reversing automorphism computation to reduce $\mathcal{M}(G)$ to $\Aut(G)$-orbits, and cycle separation with capacity-$1,2,3$ packing lower bounds.
+  \item \textbf{Orbit-cut lazy LP/MILP (\texttt{nanotubes56.py}, \texttt{ipr\_census.py}):} Computes exact $\Cl$, $\Fr$, $\tface$, and $\cf$ (plus exact $\taustar$ via HiGHS MILP separation on small/moderate cages) by expanding every violated alternating-cycle frame across its full $\Aut(G)$-orbit.
+  \item \textbf{Engine B (Python):} Uses \texttt{kasteleyn.py}, \texttt{report56.py}, and \texttt{independent\_verify.py} to compute exact arbitrary-precision integer Bareiss Kasteleyn Pfaffian matching counts $|\mathcal{M}(G)| = \sqrt{|\det K|}$ \cite{Kasteleyn1967}, independently enumerate perfect matchings and unbounded connected conformal-cycle frames, and verify exact invariants via HiGHS LP/MILP and PySAT \texttt{RC2}.
+  \item \textbf{Pure-core Lean~$4.36.0$ (\texttt{lean/}):} Zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom declarations.
+  Bitsets are pairs of \texttt{UInt64} words (\texttt{Mask128}) backed by \texttt{BitVec} soundness proofs (\texttt{Fullerene.lean}); planar fullerene rotation systems are validated by an $O(1)$-depth directed-dart face checker; complete matching lists are certified by exhaustive branching trees; and hitting-set lower bounds follow from integer-scaled weak LP duality and dual-pruned branch-and-bound trees in \texttt{Duality.lean}.
+\end{itemize}
+
+All $95$ theorems across six modules (\texttt{Fullerene}, \texttt{Duality}, \texttt{Dodecahedron}, \texttt{SpectrumGap32}, \texttt{Buckminster60}, and \texttt{ZigzagTube}) are audited by \texttt{lean/Audit.lean}, confirming axioms strictly within
+$\{\texttt{propext},\allowbreak\ \texttt{Classical.choice},\allowbreak\ \texttt{Quot.sound}\}$.
+
+\section{Exhaustive \texorpdfstring{$C_{20}$--$C_{48}$}{C20-C48} Census and Minimal Gaps}\label{sec:c20_48}
+
+Table~\ref{tab:c20_48} summarizes our exhaustive verification across all $541$ isomers of $C_{20}\text{--}C_{48}$ ($617{,}672$ perfect matchings).
+Every matching count agrees identically with the exact integer Kasteleyn Pfaffian count.
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive census of $(5,6)$-fullerenes $C_{20}\text{--}C_{48}$ ($541$ isomers, $617{,}672$ perfect matchings). Exact $\nufr$ and $\cf$ are computed for all $92$ isomers of $C_{20}\text{--}C_{40}$.}
+\label{tab:c20_48}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+$n$ & Isomers & Total $|\mathcal{M}|$ & $\Specf$ cont. & $\Specaf$ gaps & $\#(\cf>\nufr)$ & $\cf-\nufr$ & $\cf-\Cl-\Fr$ \\
+\midrule
+20 & 1 & 36 & yes & 0 & 1 & 3 & 10 \\
+24 & 1 & 54 & yes & 0 & 1 & 3 & 8 \\
+26 & 1 & 63 & yes & 0 & 1 & 3 & 10 \\
+28 & 2 & 165 & yes & 0 & 2 & 3 & $[7,11]$ \\
+30 & 3 & 375 & yes & 0 & 3 & 3 & $[8,11]$ \\
+32 & 6 & 977 & yes & 1 & 6 & $[2,3]$ & $[8,9]$ \\
+34 & 6 & 1{,}255 & yes & 0 & 6 & $[1,2]$ & $[7,9]$ \\
+36 & 15 & 4{,}378 & yes & 0 & 15 & $[1,3]$ & $[5,11]$ \\
+38 & 17 & 6{,}533 & yes & 1 & 16 & $[0,3]$ & $[8,11]$ \\
+40 & 40 & 20{,}755 & yes & 1 & 40 & $[1,3]$ & $[4,13]$ \\
+42 & 45 & 30{,}450 & yes & 0 & -- & -- & -- \\
+44 & 89 & 81{,}579 & yes & 3 & -- & -- & -- \\
+46 & 116 & 141{,}462 & yes & 3 & -- & -- & -- \\
+48 & 199 & 329{,}590 & yes & 7 & -- & -- & -- \\
+\midrule
+Total & 541 & 617{,}672 & 541/541 & 16 & 91/92 & $[0,3]$ & $[4,13]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across all $541$ isomers, zero forcing-spectrum gaps occur, consistent with Che--Chen continuity \cite{CC2011} and Han--Zhou--Wang \cite{HZW2023}.
+Exactly $16$ isomers exhibit discontinuous anti-forcing spectra, and in every case the missing value is uniquely $\Af(G) - 1$: $C_{32}\#1$ (gap $7$), $C_{38}\#13$ (gap $9$), $C_{40}\#4$ (gap $10$), $C_{44}\#9, 69, 83$ (gaps $11, 10, 11$), $C_{46}\#16, 25, 97$ (gaps $11, 11, 11$), and $C_{48}\#7, 13, 33, 34, 120, 143, 192$ (gaps $12, 11, 12, 12, 11, 12, 12$).
+Note that $C_{40}\#33$ exhibits a sharp bimodal dip ($\af$-multiplicity $2$ at $\af = 9$ versus $17$ at $\af = 10$), illustrating the transition toward isolated top-parity orbits.
+
+Among the $92$ isomers of $C_{20}\text{--}C_{40}$, the distribution of $\cf(G) - \nufr(G)$ is $0$ on $1$ isomer ($C_{38}\#11$: $e_{55}=12$, $|\mathcal{M}|=378$, $\tface=12$, $\nufr=\cf=15$), $1$ on $7$ isomers, $2$ on $45$ isomers, and $3$ on $39$ isomers.
+Every single isomer satisfies $\cf(G) > F(G) + \Af(G)$ and $\cf(G) - (\Cl(G) + \Fr(G)) \in [4, 13]$, with minimum $4$ at $C_{40}\#4$ and maximum $13$ at $C_{40}\#40$.
+Remarkably, $C_{40}\#4$ ($e_{55} = 10$, $|\mathcal{M}| = 562$, $\Cl = 4$, $\Fr = 10$, $\Specaf = \{5,\dots,9,11\}$) is also the unique isomer in $C_{20}\text{--}C_{40}$ where the maximum frame packing falls strictly below the facial hitting-set cover: $\nufr(C_{40}\#4) = 15 < 16 = \tface(C_{40}\#4) < 16.5 = \taustar(C_{40}\#4) < 18 = \cf(C_{40}\#4)$.
+The complete forcing gap over the facial cover satisfies $\cf(G) - \tface(G) \in [2, 10]$.
+
+\begin{theorem}[Lean-certified characterization of $C_{20}$]\label{thm:c20}
+For the dodecahedral fullerene $C_{20}$ ($n = 20$, $m = 30$, $e_{55} = 30$, $|\mathcal{M}(C_{20})| = 36$),
+\[
+  \Cl = \Fr = \tface = 0, \qquad
+  \nufr = 7, \qquad
+  \nustar = \taustar = \frac{15}{2}, \qquad
+  \cf = 10,
+\]
+so $\cf - \nufr = 3$ and $\cf - \taustar = 5/2$.
+Moreover, every distinct pair $M \neq N \in \mathcal{M}(C_{20})$ satisfies $|M \setminus N| \ge 4$, and its spectra are $\Specf(C_{20}) = \{3\}$ and $\Specaf(C_{20}) = \{4, 5\}$.
+\end{theorem}
+
+\begin{proof}
+All $36$ perfect matchings are certified complete via a kernel-checked \texttt{PMTree}.
+Exhaustive pair checking gives $|M \setminus N| \ge 4$ (\texttt{c20\_frame\_ge\_four}).
+Seven pairwise edge-disjoint frames certify $\nufr \ge 7$ (\texttt{c20\_pack\_seven\_valid}), while $8 \cdot 4 = 32 > 30 = |E(C_{20})|$ rules out eight disjoint frames.
+A capacity-$2$ packing of $15$ frames certifies $2\nustar \ge 15$ (\texttt{c20\_frac\_fifteen\_halves}), while the uniform edge weight $1/4$ achieves $30/4 = 15/2$.
+An explicit $10$-edge complete forcing set proves $\cf \le 10$ (\texttt{c20\_cf\_upper}), and a dual-pruned \texttt{HitLBTree} refutes budget $9$ (\texttt{c20\_cf\_lower}).
+All $36$ matchings are certified with forcing size $3$ and anti-forcing size in $\{4,5\}$, with lower-bound trees refuting $2$, $3$, and $4$ on attaining witnesses.
+\end{proof}
+
+Notably, non-bipartite pentagon parity frustration produces a strict packing gap $\cf - \nufr = 3$ and fractional gap $\cf - \taustar = 5/2$ already at $n = 20$, smaller than the bipartite Barnette order $n = 32$ \cite{KeP12,KeP13}.
+
+\begin{theorem}[Lean-certified minimal anti-forcing gap in $C_{32}\#1$]\label{thm:c32gap}
+The unique smallest $(5,6)$-fullerene with a discontinuous anti-forcing spectrum is $C_{32}\#1$ ($n = 32$, $m = 48$, $e_{55} = 18$, $|\mathcal{M}| = 150$), satisfying
+\[
+  \Specf(C_{32}\#1) = \{3, 4\}, \qquad
+  \Specaf(C_{32}\#1) = \{5, 6, 8\}, \qquad
+  7 \notin \Specaf(C_{32}\#1).
+\]
+\end{theorem}
+
+\begin{proof}
+In Lean module \texttt{SpectrumGap32.lean}, \texttt{c32\_pm\_complete} certifies all $150$ perfect matchings.
+In three kernel-checked chunks (\texttt{c32\_partition\_upper\_0..2}), all $150$ matchings receive certified forcing sets of size $3$ or $4$, exactly $144$ matchings receive certified anti-forcing sets of size $5$ or $6$, and the remaining $6$ matchings receive certified anti-forcing sets of size $8$.
+For each of those $6$ matchings, a single \texttt{dualLeaf} of $8$ pairwise edge-disjoint frames certifies $\af(C_{32}\#1, M) \ge 8$ (\texttt{c32\_af\_gap\_seven}), proving that no matching has anti-forcing number $7$.
+Matching lower-bound trees (\texttt{c32\_attained\_lbs\_ok}) certify that $3, 4 \in \Specf$ and $5, 6 \in \Specaf$.
+Minimality across $n < 32$ follows from Table~\ref{tab:c20_48}.
+\end{proof}
+
+\section{IPR Fullerenes (\texorpdfstring{$C_{60}$--$C_{80}$}{C60-C80}) and Icosahedral Spectrum Gaps}
+
+Using arbitrary-precision Kasteleyn Pfaffians, we record exact matching counts and automorphism orders for all $18$ IPR isomers of $C_{60}\text{--}C_{80}$ (stored in \texttt{results/ipr\_census.json}).
+Table~\ref{tab:ipr} presents full exact Clar, Fries, facial-cover, and complete-forcing invariants for the $7$ IPR isomers $C_{60}\#1$ ($I_h$), $C_{70}\#1$ ($D_{5h}$), $C_{72}\#1$ ($D_{6d}$), $C_{74}\#1$ ($D_{3h}$), $C_{76}\#1$ ($D_2$), $C_{76}\#2$ ($T_d$), and $C_{80}\#3$ ($I_h$).
+
+\begin{table}[ht]
+\centering
+\caption{Exact invariants of IPR fullerenes $C_{60}\text{--}C_{76}$ and icosahedral $I_h\text{-}C_{80}$ ($C_{80}\#3$). Here $\tau_{\mathrm{face}}^{\mathrm{LP}}$ denotes the LP relaxation of $\tface$.}
+\label{tab:ipr}
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+Isomer & Sym. ($|\Aut|$) & $|\mathcal{M}|$ & $\Cl$ & $\Fr$ & $\tau_{\mathrm{face}}^{\mathrm{LP}}$ & $\tface$ & $\cf$ & $\cf-\Cl-\Fr$ \\
+\midrule
+$C_{60}\#1$ & $I_h$ (120) & 12{,}500 & 8 & 20 & 30.0 & 30 & 30 & $+2$ \\
+$C_{70}\#1$ & $D_{5h}$ (20) & 52{,}168 & 9 & 20 & 30.0 & 31 & 33 & $+4$ \\
+$C_{72}\#1$ & $D_{6d}$ (24) & 77{,}400 & 9 & 24 & 36.0 & 36 & 36 & $+3$ \\
+$C_{74}\#1$ & $D_{3h}$ (12) & 85{,}119 & 7 & 16 & 30.0 & 30 & 33 & $+10$ \\
+$C_{76}\#1$ & $D_2$ (4) & 124{,}439 & 10 & 20 & 32.0 & 32 & 35 & $+5$ \\
+$C_{76}\#2$ & $T_d$ (24) & 105{,}600 & 6 & 14 & 30.0 & 30 & 34 & $+14$ \\
+$C_{80}\#3$ & $I_h$ (120) & 140{,}625 & 4 & 10 & 30.0 & 36 & 36 & $+22$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two structural phenomena stand out immediately.
+First, in $I_h\text{-}C_{60}$ and $D_{6d}\text{-}C_{72}$, the facial cover already matches the complete forcing number ($\tface = \tau_{\mathrm{face}}^{\mathrm{LP}} = \taustar = \cf$, equal to $30$ and $36$, respectively).
+Second, in $D_{5h}\text{-}C_{70}$ ($\tface = 31 > 30$) and especially $I_h\text{-}C_{80}$ ($\tface = 36 > 30$), integrality breaks already on the hexagonal facial frames, driving the Clar--Fries defect up to $+22$ on $I_h\text{-}C_{80}$.
+
+For an IPR fullerene, let $E_{56}$ denote the set of edges shared by a pentagon and a hexagon, and $E_{66}$ the set of edges shared by two hexagons (so $E(G) = E_{56} \sqcup E_{66}$).
+
+\begin{theorem}[Closed-form duality and Lean certification on $I_h\text{-}C_{60}$]\label{thm:c60}
+For Buckminsterfullerene $I_h\text{-}C_{60}$ ($n = 60$, $m = 90$, $e_{55} = 0$, $12$ pentagons, $20$ hexagons):
+\begin{enumerate}
+  \item $\Cl(I_h\text{-}C_{60}) = 8$ and $\Fr(I_h\text{-}C_{60}) = 20$.
+  \item $\tface(I_h\text{-}C_{60}) = 30 > 28 = \Cl(I_h\text{-}C_{60}) + \Fr(I_h\text{-}C_{60})$.
+  \item The unique all-$E_{66}$ Fries Kekul\'e structure $M_0$ satisfies $\af(I_h\text{-}C_{60}, M_0) = 20$.
+\end{enumerate}
+Moreover, orbit-cut lazy MILP yields $\taustar(I_h\text{-}C_{60}) = \cf(I_h\text{-}C_{60}) = 30$, and packing over all $220$ minimal conformal frames of size $\le 6$ gives $28 \le \nufr(I_h\text{-}C_{60}) \le 30$.
+\end{theorem}
+
+\begin{proof}
+Parts (1)--(3) are kernel-verified in \texttt{lean/Buckminster60.lean}.
+Each of the $20$ hexagons shares a $2$-vertex edge with exactly $3$ pentagons, while each of the $12$ pentagons has $5$ vertices and can therefore intersect at most $\lfloor 5/2 \rfloor = 2$ pairwise vertex-disjoint hexagons.
+Double counting yields $3|S| \le 2 \cdot 12 = 24$, so $\Cl(I_h\text{-}C_{60}) \le 8$ (\texttt{c60\_clar\_upper\_incidence}), matched by an explicit Clar matching (\texttt{c60\_clar\_eight\_witness}).
+The unique matching $M_0 = E_{66}$ makes all $20$ hexagons alternating, giving $\Fr(I_h\text{-}C_{60}) = 20$ (\texttt{c60\_fries\_twenty\_witness}).
+
+The $20$ single-hexagon flips $N_h = M_0 \triangle h$ certify all $40$ hexagonal facial frames as conformal (\texttt{c60\_forty\_frames\_conformal}).
+Each hexagon decomposes into a $3$-edge frame $f_h^{(56)} \subseteq E_{56}$ and a $3$-edge frame $f_h^{(66)} \subseteq E_{66}$.
+The $20$ frames $f_h^{(56)}$ partition the $60$ edges of $E_{56}$, while every one of the $30$ edges of $E_{66}$ lies in exactly $2$ frames $f_h^{(66)}$.
+Assigning weight $1$ to each $f_h^{(56)}$ and weight $1/2$ to each $f_h^{(66)}$ gives edge load identically $1$ on all $90$ edges and total dual weight
+\[
+  20 \cdot 1 + 20 \cdot \tfrac{1}{2} = 30.
+\]
+Weak LP duality at capacity $2$ (\texttt{c60\_dual\_pack\_valid}, \texttt{c60\_tface\_thirty\_lower}) proves $\tface(I_h\text{-}C_{60}) \ge 30$, matched by an explicit $30$-edge cover ($10$ edges of $E_{66}$ and $20$ edges of $E_{56}$, \texttt{c60\_tface\_thirty\_upper}).
+Finally, the $20$ pairwise disjoint frames $f_h^{(56)} = N_h \setminus M_0$ imply $\af(I_h\text{-}C_{60}, M_0) \ge 20$ (\texttt{c60\_fries\_af\_lb}), and an explicit $20$-edge subset of $E_{56}$ (one edge per hexagon) leaves $M_0$ as the unique perfect matching via \texttt{PMTree} (\texttt{c60\_fries\_af20\_unique}).
+\end{proof}
+
+\begin{proposition}[Icosahedral IPR anti-forcing spectrum gaps]\label{prop:iprgaps}
+Both icosahedral IPR fullerenes up to $C_{80}$ have continuous forcing spectra and discontinuous anti-forcing spectra:
+\begin{align*}
+  \Specf(I_h\text{-}C_{60}) &= \{5,6,7,8,9,10\}, &
+  \Specaf(I_h\text{-}C_{60}) &= \{8,\dots,14,\mathbf{16},\mathbf{18},\mathbf{20}\}, \\
+  \Specf(I_h\text{-}C_{80}) &= \{5,6,7,8,9\}, &
+  \Specaf(I_h\text{-}C_{80}) &= \{8,\dots,15,\mathbf{17}\}.
+\end{align*}
+The full multiplicity distributions (with gaps $15,17,19$ for $I_h\text{-}C_{60}$ and $16$ for $I_h\text{-}C_{80}$) are:
+\begin{itemize}
+  \item $I_h\text{-}C_{60}$ ($158$ orbits):
+  $\Specf$ is $5{:}3170$; $6{:}3116$; $7{:}4060$; $8{:}2073$; $9{:}80$; $10{:}1$;
+  $\Specaf$ is $8{:}1260$; $9{:}2166$; $10{:}3000$; $11{:}3035$; $12{:}1780$; $13{:}406$; $14{:}672$; $16{:}160$; $18{:}20$; $20{:}1$.
+  \item $I_h\text{-}C_{80}$ ($1{,}242$ orbits):
+  $\Specf$ is $5{:}120$; $6{:}25476$; $7{:}106665$; $8{:}8352$; $9{:}12$;
+  $\Specaf$ is $8{:}30$; $9{:}900$; $10{:}8736$; $11{:}38400$; $12{:}59235$; $13{:}30612$; $14{:}2580$; $15{:}120$; $17{:}12$.
+\end{itemize}
+\end{proposition}
+
+Our forcing spectrum of $I_h\text{-}C_{60}$ reproduces Vuki\v{c}evi\'c--Randi\'c \cite{VR2005} verbatim.
+The top parity ladder of $I_h\text{-}C_{60}$ reflects its disjoint-pentagon geometry: every matching $M \neq M_0$ must match an even number of vertices inside each of the $12$ pentagons via $E_{56}$, reducing $|M \cap E_{66}|$ in multiples of $3$ at the top ($30$ for the unique Fries structure $M_0$ with $\af=20$; $27$ for the $20$ single-hexagon flips with $\af=18$; $24$ for the $160$ two-hexagon flips with $\af=16$; and $\le 21$ for all remaining $12{,}319$ matchings, which satisfy $\af \le 14$).
+Figure~\ref{fig:gaps} visualizes the three landmark anti-forcing spectrum gaps.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.60cm,y=1.12cm]
+  % Baseline horizontal guides spanning only each spectrum range
+  \draw[gray!65,line width=0.6pt] (5,2) -- (8,2);
+  \draw[gray!65,line width=0.6pt] (8,1) -- (20,1);
+  \draw[gray!65,line width=0.6pt] (8,0) -- (17,0);
+  % Bottom axis with centered ticks
+  \draw[black!75,line width=0.5pt] (5,-0.55) -- (20,-0.55);
+  \foreach \x in {5,8,10,12,14,16,18,20} {
+    \draw[black!75,line width=0.5pt] (\x,-0.55) -- (\x,-0.65);
+    \node[anchor=north,font=\scriptsize] at (\x,-0.68) {\x};
+  }
+  \node[anchor=north,font=\footnotesize] at (12.5,-0.98) {Anti-forcing number $\af(G,M)$};
+  % Row labels
+  \node[anchor=east,font=\small] at (4.4,2) {$C_{32}\#1$};
+  \node[anchor=east,font=\small] at (4.4,1) {$I_h\text{-}C_{60}$};
+  \node[anchor=east,font=\small] at (4.4,0) {$I_h\text{-}C_{80}$};
+  % C32#1: attained {5,6,8}, gap {7}
+  \foreach \x in {5,6,8} {
+    \fill[blue!55!black] (\x,2) circle (2.6pt);
+  }
+  \draw[red!70!black,fill=white,line width=0.8pt] (7,2) circle (2.7pt);
+  \node[anchor=west,font=\scriptsize] at (8.55,2) {gap: $7$};
+  % Ih-C60: attained {8..14, 16, 18, 20}, gaps {15,17,19}
+  \foreach \x in {8,9,10,11,12,13,14,16,18,20} {
+    \fill[blue!55!black] (\x,1) circle (2.6pt);
+  }
+  \foreach \x in {15,17,19} {
+    \draw[red!70!black,fill=white,line width=0.8pt] (\x,1) circle (2.7pt);
+  }
+  \node[anchor=west,font=\scriptsize] at (20.55,1) {gaps: $15,17,19$};
+  % Ih-C80: attained {8..15, 17}, gap {16}
+  \foreach \x in {8,9,10,11,12,13,14,15,17} {
+    \fill[blue!55!black] (\x,0) circle (2.6pt);
+  }
+  \draw[red!70!black,fill=white,line width=0.8pt] (16,0) circle (2.7pt);
+  \node[anchor=west,font=\scriptsize] at (17.55,0) {gap: $16$};
+\end{tikzpicture}
+\caption{Anti-forcing spectra $\Specaf(G)$ for the minimal non-IPR gap fullerene $C_{32}\#1$ and both icosahedral IPR fullerenes up to $C_{80}$. Filled disks denote attained values; open white-filled circles denote missing gaps.}
+\label{fig:gaps}
+\end{figure}
+
+\section{Capped Nanotube Families and Unbounded Clar--Fries Divergence}
+
+Table~\ref{tab:nanotubes} records exact values across the four capped $(5,6)$-fullerene nanotube families: non-IPR $(5,0)$ zigzag $C_{20+10k}$ ($k=0,\dots,6$), non-IPR $(6,0)$ zigzag $C_{24+12k}$ ($k=0,\dots,3$), IPR $(5,5)$ armchair $C_{60+10k}$ ($k=0,1,2$), and IPR $(10,0)$ zigzag $C_{80}$ ($k=0$).
+
+\begin{table}[ht]
+\centering
+\caption{Exact integer invariants and LP optima $\taustar$ (non-terminating rationals rounded to three decimal places) of capped $(5,6)$-fullerene nanotube families. Dashes denote $\taustar$ not evaluated via LP separation beyond $n=60$ for $(5,0)$, beyond $n=36$ for $(6,0)$, for $(5,5)$ IPR at $n=70,80$, and for $(10,0)$ IPR at $n=80$.}\label{tab:nanotubes}
+\small
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Family & $k$ & $n$ & $e_{55}$ & $|\mathcal{M}|$ & $\Cl$ & $\Fr$ & $\tface$ & $\taustar$ & $\cf$ \\
+\midrule
+$(5,0)$ zigzag & 0 & 20 & 30 & 36 & 0 & 0 & 0 & 7.500 & 10 \\
+$(5,0)$ zigzag & 1 & 30 & 20 & 151 & 1 & 2 & 5 & 11.875 & 14 \\
+$(5,0)$ zigzag & 2 & 40 & 20 & 701 & 2 & 4 & 10 & 16.667 & 19 \\
+$(5,0)$ zigzag & 3 & 50 & 20 & 3{,}376 & 3 & 6 & 15 & 21.667 & 24 \\
+$(5,0)$ zigzag & 4 & 60 & 20 & 16{,}501 & 4 & 8 & 20 & 26.667 & 29 \\
+$(5,0)$ zigzag & 5 & 70 & 20 & 81{,}251 & 5 & 10 & 25 & -- & 33 \\
+$(5,0)$ zigzag & 6 & 80 & 20 & 401{,}876 & 6 & 12 & 30 & -- & 38 \\
+\midrule
+$(6,0)$ zigzag & 0 & 24 & 24 & 54 & 2 & 2 & 4 & 9.500 & 12 \\
+$(6,0)$ zigzag & 1 & 36 & 12 & 272 & 2 & 4 & 10 & 14.333 & 17 \\
+$(6,0)$ zigzag & 2 & 48 & 12 & 1{,}782 & 4 & 8 & 16 & -- & 23 \\
+$(6,0)$ zigzag & 3 & 60 & 12 & 12{,}740 & 6 & 12 & 22 & -- & 28 \\
+\midrule
+$(5,5)$ IPR & 0 & 60 & 0 & 12{,}500 & 8 & 20 & 30 & 30.000 & 30 \\
+$(5,5)$ IPR & 1 & 70 & 0 & 52{,}168 & 9 & 20 & 31 & -- & 33 \\
+$(5,5)$ IPR & 2 & 80 & 0 & 270{,}153 & 10 & 20 & 35 & -- & 38 \\
+\midrule
+$(10,0)$ IPR & 0 & 80 & 0 & 140{,}625 & 4 & 10 & 36 & -- & 36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the $(5,0)$ family, $\Cl = k$, $\Fr = 2k$, and $\tface = 5k$ hold uniformly for $k = 0,\dots,6$, while $\cf$ exhibits a subtle cap-phase drop from $5k + 9$ ($1 \le k \le 4$) to $5k + 8$ ($k = 5, 6$).
+In fact, this divergence from the $(4,6)$-fullerene formula $\cf = \Cl + \Fr$ \cite{HZ2024,XY2026} holds unconditionally for all $k \ge 0$.
+
+\begin{theorem}[Unbounded Clar--Fries defect in $(5,0)$ nanotubes]\label{thm:tube}
+For every integer $k \ge 0$ in the capped $(5,0)$ zigzag fullerene nanotube family $C_{20+10k}$, let $\Cl, \Fr, \tface$ denote its hexagon-based Clar, Fries, and facial-cover numbers.
+If every hexagonal face is conformal, then $\Fr \le 2k$, $\Cl + \Fr \le 4k$, and $\tface \ge 5k$, whence
+\[
+  \cf(C_{20+10k}) - (\Cl + \Fr) \;\ge\; \tface - (\Cl + \Fr) \;\ge\; k \;\longrightarrow\; \infty \qquad (k \to \infty).
+\]
+\end{theorem}
+
+\begin{proof}
+Each cylindrical belt $r \in \{1,\dots,k\}$ of $C_{20+10k}$ contains $5$ hexagons separated cyclically by $5$ vertical edges $e_0, \dots, e_4$.
+These $5$ edges form a cut separating the cage into two subgraphs of odd vertex cardinalities ($10r - 5$ and $10(k-r) + 15$).
+Hence, in every perfect matching $M$ of $C_{20+10k}$, the indicator vector $x_i = \mathbf{1}[e_i \in M]$ satisfies $\sum_{i=0}^4 x_i \equiv 1 \pmod 2$.
+Let $a_i \in \{0,1\}$ indicate whether hexagon $h_i$ (lying between $e_i$ and $e_{i+1 \bmod 5}$) is $M$-alternating.
+Two local constraints hold for every $i \in \mathbb{Z}_5$:
+(i)~if $a_i = 1$, then $x_i + x_{i+1} = 1$, since $e_i$ and $e_{i+1}$ lie at distance $3$ on $h_i$;
+(ii)~if $a_{i-1} = a_i = 1$, then $x_i = 1$, since at each cubic endpoint of $e_i$ the two adjacent hexagons cannot both place a matching edge outside $e_i$.
+Exhaustive kernel verification over all $32 \times 32 = 1{,}024$ pairs $(x, a) \in \{0,1\}^5 \times \{0,1\}^5$ (\texttt{ZigzagTube.belt\_odd\_cut\_fries\_le\_two}) establishes that $\sum_{i=0}^4 a_i \le 2$ (attained, e.g., at $x=(1,0,0,0,0)$ and $a=(1,0,0,0,1)$).
+Summing over the $k$ belts gives $\Fr(C_{20+10k}) \le 2k$ (\texttt{belt\_sum\_fries\_le}).
+Because every Clar set is a subset of a Fries set, $\Cl \le \Fr \le 2k$, so $\Cl + \Fr \le 4k$.
+
+On the dual side, $C_{20+10k}$ contains $5k$ hexagons and hence $10k$ hexagonal facial frames; because every edge lies in at most $2$ hexagons and the two complementary frames of any hexagon are edge-disjoint, every edge belongs to at most $2$ facial frames.
+Assigning uniform weight $1$ at capacity $2$ yields $10k \le 2\,\tface$, i.e., $\tface \ge 5k$ (\texttt{universal\_tface\_ge\_conformal\_hexes}).
+Arithmetic concludes $k \le \tface - (\Cl + \Fr)$ (\texttt{zigzag\_5\_0\_clar\_fries\_defect}).
+\end{proof}
+
+\begin{remark}
+The uniform degree-$2$ facial-frame packing argument in Theorem~\ref{thm:tube} applies to every $(5,6)$-fullerene $G$: letting $h_{\mathrm{conf}}(G)$ be the number of conformal hexagonal faces, $\tface(G) \ge h_{\mathrm{conf}}(G)$.
+On $C_{20+10k}$ this bound is sharp ($\tface = 5k$), whereas on $I_h\text{-}C_{60}$ the refined $(E_{56}, E_{66})$ packing of Theorem~\ref{thm:c60} raises the bound from $20$ to the exact value $30$.
+\end{remark}
+
+\section{Conclusion and Open Questions}
+
+We have established the first IPR fullerene anti-forcing spectrum gaps ($I_h\text{-}C_{60}$ and $I_h\text{-}C_{80}$), exhaustively characterized $C_{20}\text{--}C_{48}$ spectra and $C_{20}\text{--}C_{40}$ complete forcing / frame packing, proved closed-form Clar/Fries/facial-cover duality on $I_h\text{-}C_{60}$ and unbounded Clar--Fries divergence ($\ge k$, observed $10\text{--}20$ for $k=0,\dots,6$) on $(5,0)$ nanotubes, and kernel-certified $95$ theorems in pure-core Lean~$4.36.0$.
+Natural open questions remain: (1) whether \emph{every} icosahedral IPR fullerene $I_h\text{-}C_{20(a^2+ab+b^2)}$ has a discontinuous anti-forcing spectrum; (2) exact determination of $\nufr(I_h\text{-}C_{60}) \in \{28, 29, 30\}$ across frames of length $> 6$; (3) whether $\cf(C_{20+10k}) = 5k + 8$ stabilizes for all $k \ge 5$; and (4) whether any $(5,6)$-fullerene violates Che--Chen forcing-spectrum continuity at higher order.
+
+\section*{Declarations}
+
+\paragraph{Funding.}
+This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\paragraph{Competing interests.}
+The author declares no competing financial or non-financial interests.
+
+\paragraph{AI assistance disclosure.}
+Large language model tools assisted with code refactoring, Lean~$4$ tactic engineering, literature checking, and manuscript drafting. All mathematical statements, computational outputs, and Lean~$4.36.0$ proofs were verified by the compiler and independent exact solvers (C++17 OpenMP, Kasteleyn Pfaffians, HiGHS, and PySAT RC2) with zero unverified claims. The author takes full responsibility for the final content.
+
+\paragraph{Data and code availability.}
+All source code, unmodified third-party \texttt{buckygen} sources (GPL-3.0-or-later; see \texttt{src/third\_party/NOTICE}), generated CSV/JSON datasets, pure-core Lean~$4.36.0$ proof modules, the frozen axiom audit log, and the non-mutating verification driver (\texttt{verify.sh}) are archived in the companion repository \url{https://github.com/aaddbda/fullerene56-forcing-spectra-lean} (Apache-2.0 for all original code and proofs; permanent Zenodo archive DOI pending release).
+
+\bibliographystyle{plain}
+{\raggedright\bibliography{refs}}
+
+\end{document}
